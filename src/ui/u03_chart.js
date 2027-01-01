@@ -544,14 +544,31 @@ function initChart() {
     full.onclick = function () {
       var hostEl = $("chartHost");
       if (!hostEl) return;
-      try {
-        if (!document.fullscreenElement && hostEl.requestFullscreen) hostEl.requestFullscreen();
-        else if (document.exitFullscreen) document.exitFullscreen();
-      } catch (e) {
-        hostEl.classList.toggle("chart-pseudo-full");
-        toast("Полный экран недоступен: используется увеличенный вид");
+      function pseudo() {
+        var on = hostEl.classList.toggle("chart-pseudo-full");
+        if (full) full.textContent = on ? "Выйти из полного экрана" : "Полный экран";
+        if (on) toast("Полный экран недоступен: используется увеличенный вид");
       }
+      if (hostEl.classList.contains("chart-pseudo-full")) { pseudo(); return; }
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) { pseudo(); } }
+        return;
+      }
+      if (hostEl.requestFullscreen) {
+        try {
+          var pr = hostEl.requestFullscreen();
+          if (pr && pr.catch) pr.catch(pseudo);
+        } catch (e) { pseudo(); }
+      } else pseudo();
     };
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape") return;
+      var hostEl = $("chartHost");
+      if (hostEl && hostEl.classList.contains("chart-pseudo-full")) {
+        hostEl.classList.remove("chart-pseudo-full");
+        if (full) full.textContent = "Полный экран";
+      }
+    });
   }
   var fast = $("btnChartTfFast");
   if (fast) {
