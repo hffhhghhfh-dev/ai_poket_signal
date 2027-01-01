@@ -1,0 +1,248 @@
+<div id="app" class="app">
+  <div id="rotWrap" class="rot-wrap" hidden>
+    <div class="rot-card">
+      <strong>Поверните телефон вертикально</strong>
+      <span>В горизонтальном режиме анализ и таймер остаются доступны, но поля шире экрана.</span>
+    </div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="presentation"><path d="M4 22 L11 13 L17 18 L28 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="6" r="2.6" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">АНАЛИЗ <span class="brand-sub">закрытые свечи</span></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnThemeQuick" type="button" aria-label="Темы">◐</button>
+      <button class="icon-btn" id="btnAnalysisOnly" type="button" aria-label="Только анализ" title="Только анализ">⏻</button>
+    </div>
+  </header>
+
+  <div class="timer-bar" id="timerBar" hidden aria-live="polite">
+    <div class="timer-ring" id="timerRing"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring-fg" id="timerArc" cx="22" cy="22" r="19"/></svg><span id="timerSecs">—</span></div>
+    <div class="timer-info">
+      <div class="timer-title" id="timerTitle">Вход через —</div>
+      <div class="timer-sub" id="timerSub">—</div>
+    </div>
+    <button class="btn-enter" id="btnEnterNow" type="button" hidden>ВХОД СЕЙЧАС</button>
+    <button class="btn-ghost tiny" id="btnTimerCancel" type="button">Скрыть</button>
+  </div>
+
+  <main class="views" id="views">
+    <!-- ===================== АНАЛИЗ ===================== -->
+    <section class="view" id="view-analysis" data-view="analysis">
+      <div class="hero">
+        <div class="core-wrap">
+          <canvas id="coreCanvas" class="core-canvas" width="640" height="640" aria-hidden="true"></canvas>
+          <div class="core-hud" id="coreHud">
+            <div class="core-stage" id="coreStage">ядро в покое</div>
+            <div class="core-meta" id="coreMeta">—</div>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="scale-caption">Масштаб анализа</div>
+          <div class="mode-chips" id="modeChips" role="group" aria-label="Режим качества данных">
+            <button type="button" data-mode="econom">Эконом</button>
+            <button type="button" data-mode="standard">Стандарт</button>
+            <button type="button" data-mode="precise">Точность+</button>
+            <button type="button" data-mode="max5">×5</button>
+            <button type="button" data-mode="max10">×10</button>
+          </div>
+          <div class="mode-note" id="modeNote">—</div>
+        </div>
+      </div>
+
+      <div class="card pair-card">
+        <div class="row between">
+          <h2 class="card-title">Пара</h2>
+          <button class="btn-ghost tiny" id="btnPairSheet" type="button">Все пары</button>
+        </div>
+        <div class="pair-current">
+          <button class="pair-pick" id="btnPairPick" type="button">
+            <span class="pair-name" id="pairName">EUR/USD</span>
+            <span class="pair-meta" id="pairMeta">—</span>
+          </button>
+          <button class="icon-btn star" id="btnFav" type="button" aria-label="В избранное">☆</button>
+        </div>
+        <div class="tf-row" id="tfRow" role="group" aria-label="Таймфрейм"></div>
+        <div class="cost-line" id="costLine">—</div>
+      </div>
+
+      <div class="card" id="keySummaryCard">
+        <div class="row between">
+          <h2 class="card-title">Ключи и лимит</h2>
+          <button class="btn-ghost tiny" id="btnKeys" type="button">Настроить</button>
+        </div>
+        <div class="key-rings" id="keyRings"></div>
+        <div class="limit-line" id="limitLine">—</div>
+      </div>
+
+      <div id="reasonHost" class="reason-host" hidden></div>
+      <div id="resultHost" class="result-host"></div>
+      <div id="detailsHost" class="details-host"></div>
+    </section>
+
+    <!-- ===================== ГРАФИК ===================== -->
+    <section class="view" id="view-chart" data-view="chart" hidden>
+      <div class="card chart-card">
+        <div class="row between">
+          <h2 class="card-title">График</h2>
+          <div class="row gap8">
+            <button class="btn-ghost tiny" id="btnChartTfFast" type="button">ТФ из данных</button>
+            <button class="btn-ghost tiny" id="btnChartLast" type="button">К последней</button>
+            <button class="btn-ghost tiny" id="btnChartFull" type="button">Полный экран</button>
+          </div>
+        </div>
+        <div class="chart-host" id="chartHost">
+          <canvas id="chartCanvas" class="chart-canvas" width="720" height="420"></canvas>
+          <div class="chart-empty" id="chartEmpty">Сначала выполните анализ: график строится по загруженным свечам.</div>
+        </div>
+        <div class="chip-row" id="chartLayers">
+          <button type="button" data-layer="ema" class="chip on">EMA 9/21/50</button>
+          <button type="button" data-layer="bb" class="chip">Bollinger</button>
+          <button type="button" data-layer="zones" class="chip on">Зоны S/R</button>
+          <button type="button" data-layer="turns" class="chip on">Развороты ▲▼</button>
+          <button type="button" data-layer="structure" class="chip">BOS/CHoCH</button>
+          <button type="button" data-layer="signals" class="chip">Сигналы</button>
+        </div>
+        <div class="chart-legend" id="chartLegend">—</div>
+      </div>
+    </section>
+
+    <!-- ===================== ВИДЕО ===================== -->
+    <section class="view" id="view-video" data-view="video" hidden>
+      <div class="card">
+        <div class="row between">
+          <h2 class="card-title">Видео из галереи</h2>
+          <label class="btn-ghost tiny" for="fileVideo">Добавить</label>
+          <input id="fileVideo" type="file" accept="video/*" multiple hidden>
+        </div>
+        <p class="hint">Файлы остаются на устройстве. Ничего не отправляется в сеть. Форматы зависят от браузера.</p>
+        <div class="video-grid" id="videoGrid"></div>
+        <div class="empty" id="videoEmpty">Пока пусто. Выберите видео из галереи — превью и длительность появятся здесь.</div>
+      </div>
+      <div class="card" id="videoPlayerCard" hidden>
+        <div class="video-stage" id="videoStage">
+          <video id="videoEl" playsinline preload="metadata"></video>
+          <div class="video-overlay" id="videoOverlay"></div>
+        </div>
+        <div class="video-title" id="videoTitle">—</div>
+        <div class="video-controls">
+          <button class="ctrl" id="btnVidBack" type="button">−10 с</button>
+          <button class="ctrl" id="btnVidPlay" type="button">Пауза</button>
+          <button class="ctrl" id="btnVidFwd" type="button">+10 с</button>
+          <button class="ctrl" id="btnVidMute" type="button">Звук</button>
+          <select id="vidSpeed" class="ctrl" aria-label="Скорость">
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+          <button class="ctrl" id="btnVidFull" type="button">Полный экран</button>
+          <button class="ctrl" id="btnVidClose" type="button">Свернуть</button>
+        </div>
+        <div class="progress"><div class="progress-fill" id="vidProgress"></div></div>
+        <p class="hint" id="videoHint">Двойной тап по видео: ±10 с. Свайп вниз сворачивает.</p>
+      </div>
+    </section>
+
+    <!-- ===================== МУЗЫКА ===================== -->
+    <section class="view" id="view-music" data-view="music" hidden>
+      <div class="card">
+        <div class="row between">
+          <h2 class="card-title">Моя музыка</h2>
+          <label class="btn-ghost tiny" for="fileAudio">Добавить треки</label>
+          <input id="fileAudio" type="file" accept="audio/*" multiple hidden>
+        </div>
+        <p class="hint">Файлы хранятся локально в IndexedDB. Встроенной музыки нет.</p>
+        <div class="visualizer-wrap">
+          <canvas id="vizCanvas" width="640" height="220" aria-label="Визуализатор"></canvas>
+          <div class="viz-styles" id="vizStyles"></div>
+        </div>
+        <div class="eq" id="eqPanel">
+          <div class="eq-bands" id="eqBands"></div>
+          <div class="eq-presets" id="eqPresets"></div>
+        </div>
+        <div class="track-meta" id="trackMeta">Трек не выбран</div>
+        <div class="playlist" id="playlist"></div>
+        <div class="empty" id="musicEmpty">Пока пусто. Добавьте аудиофайлы — появятся обложка, длительность и плейлист.</div>
+        <div class="music-controls">
+          <button class="ctrl" id="btnPrev" type="button">⏮</button>
+          <button class="ctrl" id="btnPlay" type="button">▶</button>
+          <button class="ctrl" id="btnNext" type="button">⏭</button>
+          <button class="ctrl" id="btnShuffle" type="button">Перемешать</button>
+          <button class="ctrl" id="btnRepeat" type="button">Повтор: нет</button>
+          <input id="volume" class="volume" type="range" min="0" max="100" value="70" aria-label="Громкость">
+          <button class="ctrl" id="btnSleep" type="button">Таймер сна</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ЖУРНАЛ ===================== -->
+    <section class="view" id="view-journal" data-view="journal" hidden>
+      <div class="card">
+        <div class="row between">
+          <h2 class="card-title">Журнал сигналов</h2>
+          <div class="row gap8">
+            <button class="btn-ghost tiny" id="btnJournalCsv" type="button">CSV</button>
+            <button class="btn-ghost tiny" id="btnJournalClear" type="button">Очистить</button>
+          </div>
+        </div>
+        <div class="journal-stats" id="journalStats">—</div>
+        <div class="journal-list" id="journalList"></div>
+        <div class="empty" id="journalEmpty">Журнал пуст: здесь появятся ваши сигналы и их проверка после закрытия свечи.</div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h2 class="card-title">Сканер избранного</h2>
+          <button class="btn-ghost tiny" id="btnScanner" type="button">Запустить</button>
+        </div>
+        <div class="scanner-info" id="scannerInfo">—</div>
+        <div class="scanner-list" id="scannerList"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ЕЩЁ ===================== -->
+    <section class="view" id="view-more" data-view="more" hidden>
+      <div class="card grid2">
+        <button class="tile" id="btnSettings" type="button"><span>Настройки</span><small>ключи, режим, пояс, звук</small></button>
+        <button class="tile" id="btnThemes" type="button"><span>Темы</span><small>25 тем с превью</small></button>
+        <button class="tile" id="btnDiagnostics" type="button"><span>Диагностика</span><small>тесты, данные, ключи</small></button>
+        <button class="tile" id="btnDetails" type="button"><span>Детали</span><small>индикаторы и веса</small></button>
+        <button class="tile" id="btnMethod" type="button"><span>Методика</span><small>что считается и как</small></button>
+        <button class="tile" id="btnLab" type="button"><span>Лаборатория</span><small>викторина, тренажёр, игры</small></button>
+        <button class="tile" id="btnPets" type="button"><span>Компаньон</span><small>17 питомцев, уход</small></button>
+        <button class="tile" id="btnAbout" type="button"><span>О приложении</span><small>версия и ограничения</small></button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Ограничения</h2>
+        <p class="hint" id="aboutLimits"></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="actionbar" id="actionBar">
+    <button class="btn-analyze" id="btnAnalyze" type="button">АНАЛИЗИРОВАТЬ</button>
+  </div>
+
+  <footer class="disclaimer" id="disclaimer">Не гарантия результата. Котировки могут отличаться от брокерских, OTC-пар здесь нет</footer>
+
+  <nav class="tabbar" id="tabbar" aria-label="Разделы">
+    <button type="button" class="tab on" data-tab="analysis"><span class="tab-ico">◎</span><span>Анализ</span></button>
+    <button type="button" class="tab" data-tab="chart"><span class="tab-ico">▤</span><span>График</span></button>
+    <button type="button" class="tab" data-tab="video"><span class="tab-ico">▶</span><span>Видео</span></button>
+    <button type="button" class="tab" data-tab="music"><span class="tab-ico">♪</span><span>Музыка</span></button>
+    <button type="button" class="tab" data-tab="journal"><span class="tab-ico">▦</span><span>Журнал</span></button>
+    <button type="button" class="tab" data-tab="more"><span class="tab-ico">⋯</span><span>Ещё</span></button>
+  </nav>
+
+  <div class="mini-player" id="miniPlayer" hidden>
+    <div class="mini-info"><span id="miniTitle">—</span><small id="miniSub">—</small></div>
+    <button class="ctrl" id="miniPlay" type="button">▶</button>
+    <button class="ctrl" id="miniNext" type="button">⏭</button>
+  </div>
+
+  <div class="sheets" id="sheets"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="live" aria-live="assertive"></div>
+  <div class="screen-flash" id="flash" aria-hidden="true"></div>
+</div>
